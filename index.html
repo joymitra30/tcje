@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Floating circles background */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 8s infinite ease-in-out alternate;
+    }
+    .circle:nth-child(1) { width: 150px; height: 150px; background:#fff; top:10%; left:15%; animation-delay:0s; }
+    .circle:nth-child(2) { width: 100px; height: 100px; background:#ffd700; bottom:15%; right:10%; animation-delay:2s; }
+    .circle:nth-child(3) { width: 200px; height: 200px; background:#ff4081; top:60%; left:5%; animation-delay:4s; }
+
+    @keyframes float {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(-40px) rotate(20deg); }
+    }
+
+    .login-container {
+      position: relative;
+      display: flex;
+      width: 900px;
+      max-width: 95%;
+      background: #fff;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease-in-out;
+      z-index: 2;
+    }
+
+    /* Left Section */
+    .login-left {
+      flex: 1;
+      background: linear-gradient(135deg, #8f94fb, #4e54c8);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      text-align: center;
+      animation: slideLeft 1s ease forwards;
+    }
+
+    .login-left h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      animation: fadeUp 1.2s ease forwards;
+    }
+
+    .login-left p {
+      font-size: 1rem;
+      opacity: 0.9;
+      animation: fadeUp 1.6s ease forwards;
+    }
+
+    /* Right Section */
+    .login-right {
+      flex: 1;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: slideRight 1s ease forwards;
+    }
+
+    .login-right h2 {
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+      color: #333;
+      animation: fadeUp 1.3s ease forwards;
+    }
+
+    .input-group {
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards;
+    }
+
+    .input-group:nth-child(1) { animation-delay: 1.4s; }
+    .input-group:nth-child(2) { animation-delay: 1.6s; }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4e54c8;
+      box-shadow: 0 0 6px rgba(78,84,200,0.4);
+      transform: scale(1.02);
+    }
+
+    .login-btn {
+      background: #4e54c8;
+      color: #fff;
+      border: none;
+      padding: 0.9rem;
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      animation: fadeUp 1.8s ease forwards;
+      opacity: 0;
+    }
+
+    .login-btn:hover {
+      background: #3c3fa7;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Language Toggle */
+    .lang-toggle {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      animation: fadeUp 2s ease forwards;
+      opacity: 0;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      border: 1px solid #4e54c8;
+      color: #4e54c8;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      margin: 0 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .lang-toggle button:hover {
+      background: #4e54c8;
+      color: #fff;
+    }
+
+    .company-logo {
+    width: 200px;
+    height: auto;
+    margin-bottom: 1rem;
+    animation: fadeUp 1s ease forwards;
+    opacity: 0;
+    }
+    .password-group {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: #4e54c8;
+        transition: 0.3s;
+    }
+
+    .toggle-password:hover {
+        color: #3c3fa7;
+    }
+	.company-text {
+	  font-size: 3rem;
+	  font-weight: 700;
+	  letter-spacing: 2px;
+	  color: #fff;
+	  text-transform: uppercase;
+	  margin-bottom: 1rem;
+	  position: relative;
+	  display: inline-block;
+	  animation: fadeUp 1s ease forwards;
+	  opacity: 0;
+
+	  /* Gradient text effect */
+	  background: linear-gradient(135deg, #ffd700, #ff4081, #4e54c8);
+	  -webkit-background-clip: text;
+	  -webkit-text-fill-color: transparent;
+	}
+
+	/* Optional glowing effect */
+	.company-text::after {
+	  content: "TCJE";
+	  position: absolute;
+	  left: 0;
+	  top: 0;
+	  z-index: -1;
+	  filter: blur(6px);
+	  opacity: 0.6;
+	  background: none;
+	  -webkit-text-fill-color: #fff;
+	}
+
+
+
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes slideRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media(max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+      }
+      .login-left, .login-right {
+        flex: none;
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating background circles -->
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+
+  <div class="login-container">
+    <!-- Left Section -->
+    <!-- Left Section -->
+    <div class="login-left">
+        <div>
+            <!-- Company Logo -->
+            <div class="company-text">TCJE</div>
+
+            <h1 id="welcomeText">Welcome to ERP System</h1>
+            <p id="subText">Manage your business smarter and faster with our integrated ERP solution.</p>
+        </div>
+    </div>
+
+
+    <!-- Right Section -->
+    <!-- Right Section -->
+    <div class="login-right">
+        <h2 id="loginTitle">Login to Your Account</h2>
+        <form id="loginForm">
+            <div class="input-group">
+            <input type="text" placeholder="Username" id="username" required>
+            </div>
+            <div class="input-group password-group">
+                <input type="password" placeholder="Password" id="password" required>
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+            <!-- Error Message -->
+            <p id="errorMessage" style="color:red; margin-top:10px; display:none;">
+            Please enter correct User ID and Password
+            </p>
+        </form>
+
+        <!-- Language Toggle -->
+        <div class="lang-toggle">
+            <button onclick="setLang('en')">English</button>
+            <button onclick="setLang('sw')">Swahili</button>
+        </div>
+    </div>
+
+  </div>
+
+  <script>
+  // Language dictionary (same as before)
+    const translations = {
+        en: {
+        welcome: "Welcome to ERP System",
+        sub: "Manage your business smarter and faster with our integrated ERP solution.",
+        loginTitle: "Login to Your Account",
+        username: "Username",
+        password: "Password",
+        btn: "Sign In",
+        error: "Please enter correct User ID and Password"
+        },
+        sw: {
+        welcome: "Karibu kwenye Mfumo wa ERP",
+        sub: "Simamia biashara yako kwa ufanisi na haraka kwa suluhisho letu la ERP lililounganishwa.",
+        loginTitle: "Ingia kwenye Akaunti Yako",
+        username: "Jina la mtumiaji",
+        password: "Nenosiri",
+        btn: "Ingia",
+        error: "Tafadhali ingiza kitambulisho sahihi cha mtumiaji na nenosiri"
+        }
+    };
+
+    function setLang(lang) {
+        document.getElementById("welcomeText").innerText = translations[lang].welcome;
+        document.getElementById("subText").innerText = translations[lang].sub;
+        document.getElementById("loginTitle").innerText = translations[lang].loginTitle;
+        document.getElementById("username").placeholder = translations[lang].username;
+        document.getElementById("password").placeholder = translations[lang].password;
+        document.getElementById("loginBtn").innerText = translations[lang].btn;
+        document.getElementById("errorMessage").innerText = translations[lang].error;
+    }
+
+    function togglePassword() {
+    const pwd = document.getElementById("password");
+    if (pwd.type === "password") {
+      pwd.type = "text";
+    } else {
+      pwd.type = "password";
+    }
+  }
+
+    // Authentication logic
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const errorMessage = document.getElementById('errorMessage');
+
+        if (username === "admin@tcje.com.tz" && password === "Tcje@123") {
+        window.location.href = "dashboard.html"; // Redirect if correct
+        } else {
+        errorMessage.style.display = "block"; // Show error
+        }
+    });
+    </script>
+
+</body>
+</html>

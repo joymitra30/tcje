@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Complete ERP Dashboard - All Modules</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 320px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .sidebar-header h2 {
+      margin-bottom: 10px;
+      font-size: 1.4em;
+      font-weight: 700;
+    }
+
+    .lang-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .lang-toggle button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 12px;
+    }
+
+    .lang-toggle button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .menu {
+      padding: 0;
+    }
+
+    .menu-section {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 10px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #495057;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-item {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .menu-toggle-btn {
+      width: 100%;
+      padding: 12px 18px;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #2c3e50;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-toggle-btn:hover {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transform: translateX(3px);
+    }
+
+    .menu-toggle-btn.active {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+
+    .menu-toggle-btn i.fas {
+      width: 18px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .arrow {
+      margin-left: auto;
+      transition: transform 0.3s ease;
+      font-size: 10px;
+    }
+
+    .menu-toggle-btn.active .arrow {
+      transform: rotate(90deg);
+    }
+
+    .submenu, .subsubmenu {
+      max-height: 0;
+      overflow: hidden;
+      background: rgba(248, 249, 250, 0.9);
+      transition: max-height 0.3s ease;
+    }
+
+    .submenu.open {
+      max-height: 2000px;
+    }
+
+    .subsubmenu.open {
+      max-height: 800px;
+    }
+
+    .submenu .menu-toggle-btn {
+      padding-left: 35px;
+      font-size: 12px;
+      border-left: 2px solid transparent;
+    }
+
+    .submenu .menu-toggle-btn:hover {
+      border-left: 2px solid #667eea;
+    }
+
+    .subsubmenu .menu-toggle-btn {
+      padding-left: 55px;
+    }
+
+    .submenu a, .subsubmenu a {
+      display: block;
+      padding: 8px 18px;
+      padding-left: 55px;
+      color: #495057;
+      text-decoration: none;
+      font-size: 11px;
+      border-left: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .subsubmenu a {
+      padding-left: 75px;
+      font-size: 10px;
+    }
+
+    .submenu a:hover, .subsubmenu a:hover {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-left: 2px solid #4facfe;
+      transform: translateX(2px);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(5px);
+      color: white;
+      text-align: center;
+    }
+
+    .main-content h1 {
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .main-content p {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    /* Scrollbar styling */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 3px;
+    }
+
+    .tcdc-required {
+      position: relative;
+    }
+
+    .tcdc-required::after {
+      content: "TCDC";
+      position: absolute;
+      right: 25px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #28a745;
+      color: white;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8px;
+      font-weight: bold;
+    }
+    .logout-btn {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.logout-btn button {
+  background: #dc3545;
+  border: none;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 15px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.logout-btn button:hover {
+  background: #c82333;
+  transform: translateY(-1px);
+}
+.stat-card {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+.stat-card h4 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #f1f1f1;
+}
+.stat-card p {
+  font-size: 22px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.stat-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255,255,255,0.25);
+}
+
+/* Floating Button */
+.fab {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: #4facfe;
+  color: white;
+  border-radius: 50%;
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 1000;
+}
+.fab-menu {
+  display: none;
+  position: absolute;
+  bottom: 70px;
+  right: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.fab:hover .fab-menu {
+  display: flex;
+}
+.fab-menu button {
+  background: #222;
+  color: white;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fab-menu button:hover {
+  background: #333;
+}
+.welcome-card {
+  margin-top: 30px;
+  background: linear-gradient(135deg, rgba(79,172,254,0.2), rgba(0,242,254,0.15));
+  padding: 25px;
+  border-radius: 15px;
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.welcome-card h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.welcome-card ul {
+  margin: 15px 0;
+  padding-left: 20px;
+}
+
+.welcome-card ul li {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+  </style>
+  <!-- Font Awesome for icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2 data-key="system_title">Complete ERP System</h2>
+      <div class="lang-toggle">
+        <button onclick="setLanguage('en')">EN</button>
+        <button onclick="setLanguage('sw')">SW</button>
+      </div>
+      <div class="logout-btn">
+        <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+    
+    <div class="menu">
+      
+      <!-- CORE FOUNDATION & SECURITY -->
+      <div class="menu-section" data-key="core_foundation">Core Foundation & Security</div>
+
+      <!-- 1. User Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-users-cog"></i><span data-key="user_management">User Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="role_access_levels">9 Role-based Access Levels</a>
+          <a href="#" data-key="user_roles">User Roles & Permissions</a>
+          <a href="#" data-key="multi_factor_auth">Multi-Factor Authentication</a>
+          <a href="#" data-key="user_profiles">User Profile Management</a>
+        </div>
+      </div>
+
+      <!-- MAIN BUSINESS MODULES -->
+      <div class="menu-section" data-key="main_modules">Main Business Modules</div>
+
+      <!-- 1. Finance & Accounting Module -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-money-bill-wave"></i><span data-key="finance_accounting">Finance & Accounting</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="general_ledger">General Ledger</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="chart_of_accounts">Chart of Accounts</a>
+              <a href="#" data-key="journal_entries">Journal Entries</a>
+              <a href="#" data-key="multi_currency">Multi-currency (TSH & USD)</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="accounts_payable">Accounts Payable</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="payment_vouchers">Payment Vouchers (PV-YYYY-NNNN)</a>
+              <a href="#" data-key="vendor_payments">Vendor Payments</a>
+              <a href="#" data-key="payment_workflow">Payment Approval Workflow</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="accounts_receivable">Accounts Receivable</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="receipt_processing">Receipt Processing (RC-YYYY-NNNN)</a>
+              <a href="#" data-key="customer_invoicing">Customer Invoicing</a>
+              <a href="#" data-key="collection_mgmt">Collection Management</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="bank_management">Bank Management</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="bank_reconciliation">Bank Reconciliation</a>
+              <a href="#" data-key="cash_management">Cash Management</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="financial_reports">Financial Reports </span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="balance_sheet">Balance Sheet (TCDC Required)</a>
+              <a href="#" data-key="income_statement">P&L Statement (TCDC Required)</a>
+              <a href="#" data-key="cash_flow_stmt">Cash Flow Statement (TCDC Required)</a>
+              <a href="#" data-key="equity_changes">Changes in Equity (TCDC Required)</a>
+              <a href="#" data-key="trial_balance">Trial Balance</a>
+              <a href="#" data-key="vat_returns">VAT Returns (TRA Compliant)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Budgeting Module -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-calculator"></i><span data-key="budgeting">Budgeting</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="budget_creation">Budget Creation (Annual/Quarterly/Monthly)</a>
+          <a href="#" data-key="dept_allocation">Department-wise Budget Allocation</a>
+          <a href="#" data-key="budget_approval">Multi-level Budget Approval</a>
+          <a href="#" data-key="variance_analysis">Budget Analysis & Variance Reporting</a>
+          <a href="#" data-key="muvu_api">MUVU API Integration (TCDC Mandatory)</a>
+        </div>
+      </div>
+
+      <!-- 3. Procurement Module -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-shopping-cart"></i><span data-key="procurement">Procurement</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="purchase_requisition">Purchase Requisition (Multi-level Approval)</a>
+          <a href="#" data-key="quotation_mgmt">Quotation Management (Kotesheni)</a>
+          <a href="#" data-key="purchase_orders">Purchase Order Management (LPO)</a>
+          <a href="#" data-key="goods_receiving">Goods Receiving (GRN Processing)</a>
+          <a href="#" data-key="vendor_mgmt">Vendor Management & Performance</a>
+          <a href="#" data-key="asset_register">Asset Register (TCDC Required)</a>
+          <a href="#" data-key="asset_codification">Asset Codification (TCDC Required)</a>
+          <a href="#" data-key="asset_disposal">Asset Disposal (Auction/Tender/Gift)</a>
+        </div>
+      </div>
+
+      <!-- 4. Inventory & Store Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-warehouse"></i><span data-key="inventory_store">Inventory & Store Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="agri_inputs">Agricultural Inputs (TCDC Required)</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="npk_fertilizer">NPK 10:18:24 (Bags)</a>
+              <a href="#" data-key="can_fertilizer">CAN 27%N (Bags)</a>
+              <a href="#" data-key="urea_fertilizer">UREA 46%N (Bags)</a>
+              <a href="#" data-key="imidacloprid">Imidacloprid 70%wg (Packets)</a>
+              <a href="#" data-key="ppe">Personal Protective Equipment</a>
+            </div>
+          </div>
+          <a href="#" data-key="stock_alerts">Stock Level Alerts & Reorder Points</a>
+          <a href="#" data-key="item_tracking">Item Movement Tracking</a>
+          <a href="#" data-key="issue_vouchers">Issue Voucher Generation</a>
+          <a href="#" data-key="otp_biometric">Input Allocation (OTP/Biometric TCDC Required)</a>
+        </div>
+      </div>
+
+      <!-- 5. Fixed Assets Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-building"></i><span data-key="fixed_assets">Fixed Assets Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="asset_registration">Asset Registration & Classification</a>
+          <a href="#" data-key="auto_depreciation">Automatic Depreciation (TCDC Required)</a>
+          <a href="#" data-key="maintenance_scheduling">Maintenance Scheduling & Cost Tracking</a>
+          <a href="#" data-key="asset_performance">Asset Performance Monitoring</a>
+          <a href="#" data-key="investment_portfolio">Investment Portfolio (TCDC Required)</a>
+        </div>
+      </div>
+
+      <!-- 6. Human Resource Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-users"></i><span data-key="hr_management">Human Resource Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="employee_database">Employee Database with Photo (TCDC Required)</a>
+          <a href="#" data-key="employee_registration">Employee Registration & Contracts</a>
+          <a href="#" data-key="contract_management">Contract Management (Duration/Terms)</a>
+          <a href="#" data-key="responsibilities">Responsibilities & Designation Management</a>
+          <a href="#" data-key="payroll_mgmt">Payroll (PAYE & NSSF Calculations)</a>
+          <a href="#" data-key="leave_management">Leave Management & Holiday Calendar</a>
+          <a href="#" data-key="performance_kpi">Performance Management & KPI Tracking</a>
+        </div>
+      </div>
+
+      <!-- 7. Member Registration & Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-address-card"></i><span data-key="member_registration">Member Registration & Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="amcos_management">AMCOS Management (107 AMCOS)</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="wetcu">WETCU Ltd</a>
+              <a href="#" data-key="milambo">Milambo CU Ltd</a>
+              <a href="#" data-key="kacu">KACU Ltd</a>
+              <a href="#" data-key="ktcu">KTCU Ltd</a>
+              <a href="#" data-key="latcu">LATCU Ltd</a>
+              <a href="#" data-key="chutcu">CHUTCU Ltd</a>
+              <a href="#" data-key="mbcu">MBCU Ltd</a>
+              <a href="#" data-key="ceamcu">CEAMCU Ltd</a>
+            </div>
+          </div>
+          <a href="#" data-key="individual_group">Individual & Group Registration (TCDC Required)</a>
+          <a href="#" data-key="personal_info">Personal Info with Photo & Signature</a>
+          <a href="#" data-key="farm_profile">Farm Profile with GIS Coordinates</a>
+          <a href="#" data-key="bank_info">Bank Information & Share Management</a>
+          <a href="#" data-key="successor_reg">Successor Registration (TCDC Required)</a>
+          <a href="#" data-key="unique_reg_num">Unique Registration Number Generation</a>
+        </div>
+      </div>
+
+      <!-- 8. Cooperative Profile Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-sitemap"></i><span data-key="cooperative_profile">Cooperative Profile Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="coop_name_reg">Cooperative Name & Registration Number</a>
+          <a href="#" data-key="economic_activity">Economic Activity & Category</a>
+          <a href="#" data-key="financial_year">Financial Year & Common Bond</a>
+          <a href="#" data-key="contact_manager">Contact Information & Manager Details</a>
+          <a href="#" data-key="headquarter_location">Headquarter & Registered Location</a>
+        </div>
+      </div>
+
+      <!-- 9. Marketing Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-bullhorn"></i><span data-key="marketing_mgmt">Marketing Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="product_collection">Product Collection & Warehouse</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="collection_members">Product Collection from Members</a>
+              <a href="#" data-key="warehouse_storage">Warehouse Storage Management</a>
+              <a href="#" data-key="transportation_coord">Transportation Coordination</a>
+              <a href="#" data-key="collection_receipts">Collection Receipt Generation</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="sales_mgmt">Sales Management</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="auction_sales">Auction Sales with Bid Tracking</a>
+              <a href="#" data-key="direct_sales">Direct Sales Management</a>
+              <a href="#" data-key="contract_sales">Contract Sales with Terms</a>
+              <a href="#" data-key="pos_integration">POS Integration</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Loan Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-hand-holding-usd"></i><span data-key="loan_management">Loan Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="loan_application">Loan Application & Approval Workflow</a>
+          <a href="#" data-key="loan_allocation">Loan Allocation & Disbursement</a>
+          <a href="#" data-key="repayment_monitoring">Repayment Monitoring & Tracking</a>
+          <a href="#" data-key="payment_reminders">Payment Reminders & Overdue Tracking</a>
+        </div>
+      </div>
+
+      <!-- ADDITIONAL MODULES -->
+      <div class="menu-section" data-key="additional_modules">Additional Modules</div>
+
+      <!-- 13. Collection & Sales -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-shopping-bag"></i><span data-key="collection_sales">Collection & Sales</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="sales_orders">Sales Order Management</a>
+          <a href="#" data-key="crop_collection">Crop Collection Tracking</a>
+          <a href="#" data-key="sales_analytics">Sales Analytics & Reports</a>
+          <a href="#" data-key="customer_mgmt">Customer Management</a>
+        </div>
+      </div>
+
+      <!-- 14. Billing -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-file-invoice"></i><span data-key="billing">Billing</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="invoice_generation">Invoice Generation</a>
+          <a href="#" data-key="document_printing">Document Printing</a>
+          <a href="#" data-key="billing_templates">Billing Templates</a>
+          <a href="#" data-key="payment_tracking">Payment Tracking</a>
+        </div>
+      </div>
+
+      <!-- 15. Loans & Investments -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-chart-line"></i><span data-key="loans_investments">Loans & Investments</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="advanced_loan_mgmt">Advanced Loan Management</a>
+          <a href="#" data-key="investment_tracking">Investment Tracking</a>
+          <a href="#" data-key="portfolio_mgmt">Portfolio Management</a>
+          <a href="#" data-key="risk_assessment">Risk Assessment</a>
+        </div>
+      </div>
+
+      <!-- 16. Audit & Compliance -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-gavel"></i><span data-key="audit_compliance">Audit & Compliance</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="internal_audit">Internal Audit Portal</a>
+          <a href="#" data-key="tra_compliance">TRA Compliance</a>
+          <a href="#" data-key="regulatory_reporting">Regulatory Reporting</a>
+          <a href="#" data-key="compliance_tracking">Compliance Tracking</a>
+        </div>
+      </div>
+
+      <!-- 17. Document Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-folder-open"></i><span data-key="document_mgmt">Document Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="digital_processing">Digital Document Processing</a>
+          <a href="#" data-key="workflow_mgmt">Document Workflow Management</a>
+          <a href="#" data-key="version_control">Version Control</a>
+          <a href="#" data-key="document_approval">Document Approval Workflow</a>
+        </div>
+      </div>
+
+      <!-- 18. Advanced Reporting -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-chart-bar"></i><span data-key="advanced_reporting">Advanced Reporting</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="standard_reports">Standard Reports </a>
+          <a href="#" data-key="custom_report_builder">Custom Report Builder</a>
+          <a href="#" data-key="analytics_dashboard">Analytics Dashboard</a>
+          <a href="#" data-key="kpi_tracking">KPI Tracking</a>
+          <a href="#" data-key="visual_analytics">Visual Analytics</a>
+        </div>
+      </div>
+
+      <!-- 19. Quality Management -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-medal"></i><span data-key="quality_mgmt">Quality Management</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <a href="#" data-key="quality_control">Quality Control & Standards</a>
+          <a href="#" data-key="quality_assurance">Quality Assurance Process</a>
+          <a href="#" data-key="quality_testing">Quality Testing & Certificates</a>
+          <a href="#" data-key="continuous_improvement">Continuous Improvement</a>
+        </div>
+      </div>
+
+      <!-- 20. Agricultural Operations -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn tcdc-required"><i class="fas fa-tractor"></i><span data-key="agricultural_ops">Agricultural Operations</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="farm_mgmt">Farm Management</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="crop_planning">Crop Planning</a>
+              <a href="#" data-key="seasonal_planning">Seasonal Planning</a>
+              <a href="#" data-key="farm_operations">Farm Operations</a>
+            </div>
+          </div>
+          <a href="#" data-key="extension_services">Extension Services</a>
+          <a href="#" data-key="crop_monitoring">Crop Monitoring & Yield Prediction</a>
+          <a href="#" data-key="harvest_planning">Harvest Planning</a>
+          <a href="#" data-key="agri_analytics">Agricultural Analytics</a>
+        </div>
+      </div>
+
+      <!-- COMPREHENSIVE REPORTS -->
+      <div class="menu-section" data-key="comprehensive_reports">Comprehensive Reports</div>
+
+      <!-- All Reports -->
+      <div class="menu-item">
+        <button class="menu-toggle-btn"><i class="fas fa-file-alt"></i><span data-key="all_reports">All Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+        <div class="submenu">
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="financial_reports_all">Financial Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="trial_balance">Trial Balance</a>
+              <a href="#" data-key="trial_balance_comparison">Trial Balance Comparison</a>
+              <a href="#" data-key="income_statement">Income Statement</a>
+              <a href="#" data-key="balance_sheet">Balance Sheet</a>
+              <a href="#" data-key="cash_flow">Cash Flow Statement</a>
+              <a href="#" data-key="equity_changes">Changes in Equity Report</a>
+              <a href="#" data-key="consolidated_reports">Consolidated Financial Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="inventory_procurement_reports">Inventory & Procurement Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="supplier_performance">Supplier Performance Report</a>
+              <a href="#" data-key="reorder_report">Reorder Report</a>
+              <a href="#" data-key="stock_taking">Stock Taking Report</a>
+              <a href="#" data-key="stock_aging">Stock Aging Report</a>
+              <a href="#" data-key="collection_receipts_report">Collection Receipts Report</a>
+              <a href="#" data-key="procurement_evaluation">Procurement & Tender Evaluation</a>
+              <a href="#" data-key="asset_disposal_reports">Asset Disposal Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="assets_investment_reports">Assets & Investment Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="asset_registry">Asset Registry Report</a>
+              <a href="#" data-key="depreciation_reports">Depreciation Reports</a>
+              <a href="#" data-key="investment_performance">Investment Performance Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="agri_input_reports_all">Agricultural Input Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="allocation_reports">Allocation Reports</a>
+              <a href="#" data-key="verification_logs">OTP/Biometric Verification Logs</a>
+              <a href="#" data-key="distribution_reports">Distribution Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="loan_reports_all">Loan Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="loan_approval_reports">Loan Approval Reports</a>
+              <a href="#" data-key="disbursement_reports">Loan Disbursement Reports</a>
+              <a href="#" data-key="repayment_schedules">Loan Repayment Schedules</a>
+              <a href="#" data-key="overdue_reports">Overdue Loan Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="hr_admin_reports">HR & Administration Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="employee_records">Employee Records Report</a>
+              <a href="#" data-key="payroll_reports">Payroll Reports</a>
+              <a href="#" data-key="contract_expiry">Contract Expiry Reports</a>
+              <a href="#" data-key="performance_reports">Staff Performance Reports</a>
+            </div>
+          </div>
+          <div class="menu-item">
+            <button class="menu-toggle-btn"><span data-key="compliance_reports_all">Compliance Reports</span><i class="fas fa-chevron-right arrow"></i></button>
+            <div class="subsubmenu">
+              <a href="#" data-key="crop_collection_reports">Crop Collection Reports (WRRB)</a>
+              <a href="#" data-key="sales_catalogue">Sales Catalogue Reports (TMX)</a>
+              <a href="#" data-key="income_expenditure">Income & Expenditure Reports (MUVU)</a>
+              <a href="#" data-key="payment_reports">Payment Reports (GePG)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+  <!-- Welcome -->
+  <h1 data-key="welcome">Welcome to Complete ERP System</h1>
+  <p data-key="select_module">Select any module from the comprehensive menu to get started.</p>
+
+  <!-- Info Card -->
+  <!-- Welcome Back Card -->
+  <div class="welcome-card">
+    <h2>👋 Welcome Back !</h2>
+    <p>Here’s what’s happening in your ERP today:</p>
+    <p style="margin-top:15px; font-size: 13px; opacity: 0.8;">
+      Last login: 25 Aug 2025 • Keep everything running smoothly 🚀
+    </p>
+  </div>
+
+
+  <!-- Dashboard Stats -->
+  <div class="dashboard-widgets" style="margin-top:40px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:20px;">
+    <div class="stat-card">
+      <h4>Members</h4>
+      <p>1,245</p>
+    </div>
+    <div class="stat-card">
+      <h4>Active Loans</h4>
+      <p>312</p>
+    </div>
+    <div class="stat-card">
+      <h4>Pending Approvals</h4>
+      <p>58</p>
+    </div>
+    <div class="stat-card">
+      <h4>Inventory Items</h4>
+      <p>890</p>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div style="margin-top:40px; background: rgba(255,255,255,0.1); padding:20px; border-radius:15px;">
+    <h3 style="margin-bottom:15px;">📊 Sales Overview</h3>
+    <canvas id="salesChart" height="120"></canvas>
+  </div>
+</div>
+
+<!-- Floating Action Button -->
+<div class="fab">
+  <i class="fas fa-plus"></i>
+  <div class="fab-menu">
+    <button>➕ Add Member</button>
+    <button>💰 New Loan</button>
+    <button>📄 Create Invoice</button>
+    <button>📦 New Purchase Order</button>
+  </div>
+</div>
+
+
+  <script>
+    // Sidebar toggle logic
+    document.querySelectorAll('.menu-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const submenu = btn.nextElementSibling;
+        if (submenu && (submenu.classList.contains('submenu') || submenu.classList.contains('subsubmenu'))) {
+          submenu.classList.toggle('open');
+          btn.classList.toggle('active');
+        }
+      });
+    });
+
+    const translations = {
+      en: {
+        system_title: "Complete ERP System",
+        welcome: "Welcome to Complete ERP System",
+        select_module: "Select any module from the comprehensive menu to get started.",
+        module_count: "Total Modules: 25+ Complete Business Modules",
+        tcdc_compliant: "✅ TCDC Compliant • Multi-language (EN/SW) • Full Integration APIs",
+
+        // Section Headers
+        core_foundation: "Core Foundation & Security",
+        main_modules: "Main Business Modules",
+        additional_modules: "Additional Modules (13-20)",
+        system_admin: "System Administration",
+        comprehensive_reports: "Comprehensive Reports",
+
+        // Core Foundation & Security
+        user_management: "User Management",
+        role_access_levels: "9 Role-based Access Levels",
+        user_roles: "User Roles & Permissions",
+        multi_factor_auth: "Multi-Factor Authentication",
+        user_profiles: "User Profile Management",
+        
+        multi_language: "Multi-language Support",
+        english_interface: "English Interface",
+        swahili_interface: "Swahili Interface",
+        language_settings: "Language Settings",
+        
+        security_framework: "Security Framework",
+        audit_trails: "Audit Trails",
+        transaction_logs: "Transaction Logging",
+        access_controls: "Access Controls",
+        data_encryption: "Data Encryption",
+        
+        system_config: "System Configuration",
+        company_branding: "Company Branding",
+        system_settings: "System Settings",
+        notification_config: "Notification Configuration",
+        workflow_config: "Workflow Configuration",
+        
+        data_backup: "Data Backup & Recovery",
+        automated_backup: "Automated Backup",
+        manual_backup: "Manual Backup",
+        data_recovery: "Data Recovery",
+        backup_schedules: "Backup Schedules",
+
+        // Main Business Modules
+        finance_accounting: "Finance & Accounting",
+        general_ledger: "General Ledger",
+        chart_of_accounts: "Chart of Accounts",
+        journal_entries: "Journal Entries",
+        multi_currency: "Multi-currency (TSH & USD)",
+        accounts_payable: "Accounts Payable",
+        payment_vouchers: "Payment Vouchers (PV-YYYY-NNNN)",
+        vendor_payments: "Vendor Payments",
+        payment_workflow: "Payment Approval Workflow",
+        accounts_receivable: "Accounts Receivable",
+        receipt_processing: "Receipt Processing (RC-YYYY-NNNN)",
+        customer_invoicing: "Customer Invoicing",
+        collection_mgmt: "Collection Management",
+        bank_management: "Bank Management",
+        bank_reconciliation: "Bank Reconciliation",
+        cash_management: "Cash Management",
+        financial_reports: "Financial Reports (25+)",
+        balance_sheet: "Balance Sheet (TCDC Required)",
+        income_statement: "P&L Statement (TCDC Required)",
+        cash_flow_stmt: "Cash Flow Statement (TCDC Required)",
+        equity_changes: "Changes in Equity (TCDC Required)",
+        trial_balance: "Trial Balance",
+        vat_returns: "VAT Returns (TRA Compliant)",
+
+        budgeting: "Budgeting",
+        budget_creation: "Budget Creation (Annual/Quarterly/Monthly)",
+        dept_allocation: "Department-wise Budget Allocation",
+        budget_approval: "Multi-level Budget Approval",
+        variance_analysis: "Budget Analysis & Variance Reporting",
+        muvu_api: "MUVU API Integration (TCDC Mandatory)",
+
+        procurement: "Procurement",
+        purchase_requisition: "Purchase Requisition (Multi-level Approval)",
+        quotation_mgmt: "Quotation Management (Kotesheni)",
+        purchase_orders: "Purchase Order Management (LPO)",
+        goods_receiving: "Goods Receiving (GRN Processing)",
+        vendor_mgmt: "Vendor Management & Performance",
+        asset_register: "Asset Register (TCDC Required)",
+        asset_codification: "Asset Codification (TCDC Required)",
+        asset_disposal: "Asset Disposal (Auction/Tender/Gift)",
+
+        inventory_store: "Inventory & Store Management",
+        agri_inputs: "Agricultural Inputs (TCDC Required)",
+        npk_fertilizer: "NPK 10:18:24 (Bags)",
+        can_fertilizer: "CAN 27%N (Bags)",
+        urea_fertilizer: "UREA 46%N (Bags)",
+        imidacloprid: "Imidacloprid 70%wg (Packets)",
+        ppe: "Personal Protective Equipment",
+        stock_alerts: "Stock Level Alerts & Reorder Points",
+        item_tracking: "Item Movement Tracking",
+        issue_vouchers: "Issue Voucher Generation",
+        otp_biometric: "Input Allocation (OTP/Biometric TCDC Required)",
+
+        fixed_assets: "Fixed Assets Management",
+        asset_registration: "Asset Registration & Classification",
+        auto_depreciation: "Automatic Depreciation (TCDC Required)",
+        maintenance_scheduling: "Maintenance Scheduling & Cost Tracking",
+        asset_performance: "Asset Performance Monitoring",
+        investment_portfolio: "Investment Portfolio (TCDC Required)",
+
+        hr_management: "Human Resource Management",
+        employee_database: "Employee Database with Photo (TCDC Required)",
+        employee_registration: "Employee Registration & Contracts",
+        contract_management: "Contract Management (Duration/Terms)",
+        responsibilities: "Responsibilities & Designation Management",
+        payroll_mgmt: "Payroll (PAYE & NSSF Calculations)",
+        leave_management: "Leave Management & Holiday Calendar",
+        performance_kpi: "Performance Management & KPI Tracking",
+
+        member_registration: "Member Registration & Management",
+        amcos_management: "AMCOS Management (107 AMCOS)",
+        wetcu: "WETCU Ltd",
+        milambo: "Milambo CU Ltd",
+        kacu: "KACU Ltd",
+        ktcu: "KTCU Ltd",
+        latcu: "LATCU Ltd",
+        chutcu: "CHUTCU Ltd",
+        mbcu: "MBCU Ltd",
+        ceamcu: "CEAMCU Ltd",
+        individual_group: "Individual & Group Registration (TCDC Required)",
+        personal_info: "Personal Info with Photo & Signature",
+        farm_profile: "Farm Profile with GIS Coordinates",
+        bank_info: "Bank Information & Share Management",
+        successor_reg: "Successor Registration (TCDC Required)",
+        unique_reg_num: "Unique Registration Number Generation",
+
+        cooperative_profile: "Cooperative Profile Management",
+        coop_name_reg: "Cooperative Name & Registration Number",
+        economic_activity: "Economic Activity & Category",
+        financial_year: "Financial Year & Common Bond",
+        contact_manager: "Contact Information & Manager Details",
+        headquarter_location: "Headquarter & Registered Location",
+
+        marketing_mgmt: "Marketing Management",
+        product_collection: "Product Collection & Warehouse",
+        collection_members: "Product Collection from Members",
+        warehouse_storage: "Warehouse Storage Management",
+        transportation_coord: "Transportation Coordination",
+        collection_receipts: "Collection Receipt Generation",
+        sales_mgmt: "Sales Management",
+        auction_sales: "Auction Sales with Bid Tracking",
+        direct_sales: "Direct Sales Management",
+        contract_sales: "Contract Sales with Terms",
+        pos_integration: "POS Integration",
+
+        loan_management: "Loan Management",
+        loan_application: "Loan Application & Approval Workflow",
+        loan_allocation: "Loan Allocation & Disbursement",
+        repayment_monitoring: "Repayment Monitoring & Tracking",
+        payment_reminders: "Payment Reminders & Overdue Tracking",
+
+        integration_apis: "Integration APIs",
+        muvu_integration: "MUVU System Integration (Mandatory)",
+        tmx_integration: "TMX Integration (Tanzania Mercantile Exchange)",
+        wrrb_integration: "WRRB Integration (Warehouse Receipt Board)",
+        gepg_integration: "GePG Integration (Government e-Payment)",
+        bank_integration: "Bank System Integration",
+
+        mobile_app: "Mobile Application",
+        farmer_app: "Mobile App for Farmers & Field Staff",
+        ussd_integration: "USSD Menu Integration",
+        sms_notifications: "Push SMS Notifications",
+
+        // Additional Modules
+        collection_sales: "Collection & Sales",
+        sales_orders: "Sales Order Management",
+        crop_collection: "Crop Collection Tracking",
+        sales_analytics: "Sales Analytics & Reports",
+        customer_mgmt: "Customer Management",
+
+        billing: "Billing",
+        invoice_generation: "Invoice Generation",
+        document_printing: "Document Printing",
+        billing_templates: "Billing Templates",
+        payment_tracking: "Payment Tracking",
+
+        loans_investments: "Loans & Investments",
+        advanced_loan_mgmt: "Advanced Loan Management",
+        investment_tracking: "Investment Tracking",
+        portfolio_mgmt: "Portfolio Management",
+        risk_assessment: "Risk Assessment",
+
+        audit_compliance: "Audit & Compliance",
+        internal_audit: "Internal Audit Portal",
+        tra_compliance: "TRA Compliance",
+        regulatory_reporting: "Regulatory Reporting",
+        compliance_tracking: "Compliance Tracking",
+
+        document_mgmt: "Document Management",
+        digital_processing: "Digital Document Processing",
+        workflow_mgmt: "Document Workflow Management",
+        version_control: "Version Control",
+        document_approval: "Document Approval Workflow",
+
+        advanced_reporting: "Advanced Reporting",
+        standard_reports: "Standard Reports (25+)",
+        custom_report_builder: "Custom Report Builder",
+        analytics_dashboard: "Analytics Dashboard",
+        kpi_tracking: "KPI Tracking",
+        visual_analytics: "Visual Analytics",
+
+        quality_mgmt: "Quality Management",
+        quality_control: "Quality Control & Standards",
+        quality_assurance: "Quality Assurance Process",
+        quality_testing: "Quality Testing & Certificates",
+        continuous_improvement: "Continuous Improvement",
+
+        agricultural_ops: "Agricultural Operations",
+        farm_mgmt: "Farm Management",
+        crop_planning: "Crop Planning",
+        seasonal_planning: "Seasonal Planning",
+        farm_operations: "Farm Operations",
+        extension_services: "Extension Services",
+        crop_monitoring: "Crop Monitoring & Yield Prediction",
+        harvest_planning: "Harvest Planning",
+        agri_analytics: "Agricultural Analytics",
+
+        // System Administration
+        system_administration: "System Administration",
+        system_monitoring: "System Configuration & Monitoring",
+        user_admin: "User Administration",
+        security_settings: "Security Settings",
+        system_logs: "System Logs & Monitoring",
+
+        data_management: "Data Management",
+        backup_recovery: "Backup & Recovery",
+        data_maintenance: "Data Maintenance",
+        data_migration: "Data Migration",
+        database_optimization: "Database Optimization",
+
+        accessibility: "Multi-language & Accessibility",
+        enhanced_ux: "Enhanced User Experience",
+        accessibility_features: "Accessibility Features",
+        ui_customization: "UI Customization",
+        responsive_design: "Responsive Design",
+
+        // Reports
+        all_reports: "All Reports",
+        financial_reports_all: "Financial Reports",
+        trial_balance_comparison: "Trial Balance Comparison",
+        consolidated_reports: "Consolidated Financial Reports",
+        inventory_procurement_reports: "Inventory & Procurement Reports",
+        supplier_performance: "Supplier Performance Report",
+        reorder_report: "Reorder Report",
+        stock_taking: "Stock Taking Report",
+        stock_aging: "Stock Aging Report",
+        collection_receipts_report: "Collection Receipts Report",
+        procurement_evaluation: "Procurement & Tender Evaluation",
+        asset_disposal_reports: "Asset Disposal Reports",
+        assets_investment_reports: "Assets & Investment Reports",
+        asset_registry: "Asset Registry Report",
+        depreciation_reports: "Depreciation Reports",
+        investment_performance: "Investment Performance Reports",
+        agri_input_reports_all: "Agricultural Input Reports",
+        allocation_reports: "Allocation Reports",
+        verification_logs: "OTP/Biometric Verification Logs",
+        distribution_reports: "Distribution Reports",
+        loan_reports_all: "Loan Reports",
+        loan_approval_reports: "Loan Approval Reports",
+        disbursement_reports: "Loan Disbursement Reports",
+        repayment_schedules: "Loan Repayment Schedules",
+        overdue_reports: "Overdue Loan Reports",
+        hr_admin_reports: "HR & Administration Reports",
+        employee_records: "Employee Records Report",
+        payroll_reports: "Payroll Reports",
+        contract_expiry: "Contract Expiry Reports",
+        performance_reports: "Staff Performance Reports",
+        compliance_reports_all: "Compliance Reports",
+        crop_collection_reports: "Crop Collection Reports (WRRB)",
+        sales_catalogue: "Sales Catalogue Reports (TMX)",
+        income_expenditure: "Income & Expenditure Reports (MUVU)",
+        payment_reports: "Payment Reports (GePG)"
+      },
+      sw: {
+        system_title: "Mfumo Kamili wa ERP",
+        welcome: "Karibu kwenye Mfumo Kamili wa ERP",
+        select_module: "Chagua moduli yoyote kutoka kwenye menyu kamili ili kuanza.",
+        module_count: "Jumla ya Moduli: 25+ Moduli Kamili za Biashara",
+        tcdc_compliant: "✅ Inakidhi TCDC • Lugha Nyingi (EN/SW) • APIs za Ujumuishi Kamili",
+
+        // Section Headers
+        core_foundation: "Msingi wa Msingi na Usalama",
+        main_modules: "Moduli Kuu za Biashara",
+        additional_modules: "Moduli za Ziada (13-20)",
+        system_admin: "Utawala wa Mfumo",
+        comprehensive_reports: "Ripoti za Kina",
+
+        // Core Foundation & Security
+        user_management: "Usimamizi wa Watumiaji",
+        role_access_levels: "Viwango 9 vya Ufikiaji vya Majukumu",
+        user_roles: "Majukumu ya Watumiaji na Ruhusa",
+        multi_factor_auth: "Uthibitishaji wa Nyenzo Nyingi",
+        user_profiles: "Usimamizi wa Wasifu wa Mtumiaji",
+        
+        multi_language: "Msaada wa Lugha Nyingi",
+        english_interface: "Kiolesura cha Kiingereza",
+        swahili_interface: "Kiolesura cha Kiswahili",
+        language_settings: "Mipangilio ya Lugha",
+        
+        security_framework: "Mfumo wa Usalama",
+        audit_trails: "Nyayo za Ukaguzi",
+        transaction_logs: "Uwekaji Kumbukumbu wa Miamala",
+        access_controls: "Vidhibiti vya Ufikiaji",
+        data_encryption: "Usimbaji fiche wa Data",
+        
+        system_config: "Mpangilio wa Mfumo",
+        company_branding: "Alama za Kampuni",
+        system_settings: "Mipangilio ya Mfumo",
+        notification_config: "Mpangilio wa Arifa",
+        workflow_config: "Mpangilio wa Mfumo wa Kazi",
+        
+        data_backup: "Hifadhi na Kurejesha Data",
+        automated_backup: "Hifadhi Otomatiki",
+        manual_backup: "Hifadhi ya Mkono",
+        data_recovery: "Kurejesha Data",
+        backup_schedules: "Ratiba za Hifadhi",
+
+        // Main Business Modules
+        finance_accounting: "Fedha na Uhasibu",
+        general_ledger: "Daftari Kuu",
+        chart_of_accounts: "Jedwali la Hesabu",
+        journal_entries: "Ingizo la Jarida",
+        multi_currency: "Fedha Nyingi (TSH na USD)",
+        accounts_payable: "Hesabu za Kulipa",
+        payment_vouchers: "Vocha za Malipo (PV-YYYY-NNNN)",
+        vendor_payments: "Malipo ya Wauzaji",
+        payment_workflow: "Mchakato wa Idhinisha Malipo",
+        accounts_receivable: "Hesabu za Kupokea",
+        receipt_processing: "Uchakataji wa Risiti (RC-YYYY-NNNN)",
+        customer_invoicing: "Ankara za Wateja",
+        collection_mgmt: "Usimamizi wa Ukusanyaji",
+        bank_management: "Usimamizi wa Benki",
+        bank_reconciliation: "Upatanisho wa Benki",
+        cash_management: "Usimamizi wa Fedha Taslimu",
+        financial_reports: "Ripoti za Kifedha (25+)",
+        balance_sheet: "Hati ya Mizania (TCDC Inahitajika)",
+        income_statement: "Taarifa ya Mapato na Hasara (TCDC Inahitajika)",
+        cash_flow_stmt: "Taarifa ya Mtiririko wa Fedha (TCDC Inahitajika)",
+        equity_changes: "Mabadiliko ya Mtaji (TCDC Inahitajika)",
+        trial_balance: "Mizania ya Jaribio",
+        vat_returns: "Marejesho ya VAT (TRA Inahitajika)",
+
+        budgeting: "Bajeti",
+        budget_creation: "Uundaji wa Bajeti (Kila Mwaka/Robo/Mwezi)",
+        dept_allocation: "Ugawaji wa Bajeti kwa Idara",
+        budget_approval: "Idhini ya Bajeti ya Ngazi Nyingi",
+        variance_analysis: "Uchambuzi wa Bajeti na Tofauti",
+        muvu_api: "Ujumuishi wa MUVU API (TCDC Lazima)",
+
+        procurement: "Ununuzi",
+        purchase_requisition: "Ombi la Ununuzi (Idhini ya Ngazi Nyingi)",
+        quotation_mgmt: "Usimamizi wa Nukuu (Kotesheni)",
+        purchase_orders: "Usimamizi wa Amri za Ununuzi (LPO)",
+        goods_receiving: "Kupokea Bidhaa (Uchakataji wa GRN)",
+        vendor_mgmt: "Usimamizi na Utendaji wa Wauzaji",
+        asset_register: "Rejista ya Mali (TCDC Inahitajika)",
+        asset_codification: "Mfumo wa Msimbo wa Mali (TCDC Inahitajika)",
+        asset_disposal: "Uuzaji wa Mali (Mnada/Zabuni/Zawadi)",
+
+        inventory_store: "Usimamizi wa Hisa na Hifadhi",
+        agri_inputs: "Pembejeo za Kilimo (TCDC Inahitajika)",
+        npk_fertilizer: "NPK 10:18:24 (Magunia)",
+        can_fertilizer: "CAN 27%N (Magunia)",
+        urea_fertilizer: "UREA 46%N (Magunia)",
+        imidacloprid: "Imidacloprid 70%wg (Pakiti)",
+        ppe: "Vifaa vya Ulinzi wa Binafsi",
+        stock_alerts: "Arifa za Kiwango cha Hisa na Pointi za Kuagiza",
+        item_tracking: "Kufuatilia Harakati za Bidhaa",
+        issue_vouchers: "Uundaji wa Vocha za Utoaji",
+        otp_biometric: "Ugawaji wa Pembejeo (OTP/Biometric TCDC Inahitajika)",
+
+        fixed_assets: "Usimamizi wa Mali Isiyohamishika",
+        asset_registration: "Usajili na Uainishaji wa Mali",
+        auto_depreciation: "Kupungua kwa Thamani Otomatiki (TCDC Inahitajika)",
+        maintenance_scheduling: "Uratibu wa Matengenezo na Kufuatilia Gharama",
+        asset_performance: "Kufuatilia Utendaji wa Mali",
+        investment_portfolio: "Mkoba wa Uwekezaji (TCDC Inahitajika)",
+
+        hr_management: "Usimamizi wa Rasilimali za Kibinadamu",
+        employee_database: "Hifadhidata ya Wafanyakazi na Picha (TCDC Inahitajika)",
+        employee_registration: "Usajili wa Wafanyakazi na Mikataba",
+        contract_management: "Usimamizi wa Mikataba (Muda/Masharti)",
+        responsibilities: "Majukumu na Usimamizi wa Nafasi",
+        payroll_mgmt: "Mishahara (Mahesabu ya PAYE na NSSF)",
+        leave_management: "Usimamizi wa Likizo na Kalenda ya Sikukuu",
+        performance_kpi: "Usimamizi wa Utendaji na Kufuatilia KPI",
+
+        member_registration: "Usajili na Usimamizi wa Wanachama",
+        amcos_management: "Usimamizi wa AMCOS (AMCOS 107)",
+        wetcu: "WETCU Ltd",
+        milambo: "Milambo CU Ltd",
+        kacu: "KACU Ltd",
+        ktcu: "KTCU Ltd",
+        latcu: "LATCU Ltd",
+        chutcu: "CHUTCU Ltd",
+        mbcu: "MBCU Ltd",
+        ceamcu: "CEAMCU Ltd",
+        individual_group: "Usajili wa Binafsi na Vikundi (TCDC Inahitajika)",
+        personal_info: "Taarifa za Kibinafsi na Picha na Saini",
+        farm_profile: "Wasifu wa Shamba na Kuratibu za GIS",
+        bank_info: "Taarifa za Benki na Usimamizi wa Hisa",
+        successor_reg: "Usajili wa Mrithi (TCDC Inahitajika)",
+        unique_reg_num: "Uundaji wa Nambari ya Usajili ya Kipekee",
+
+        cooperative_profile: "Usimamizi wa Wasifu wa Ushirika",
+        coop_name_reg: "Jina la Ushirika na Nambari ya Usajili",
+        economic_activity: "Shughuli za Kiuchumi na Kundi",
+        financial_year: "Mwaka wa Kifedha na Uhusiano wa Kawaida",
+        contact_manager: "Taarifa za Mawasiliano na Maelezo ya Meneja",
+        headquarter_location: "Makao Makuu na Eneo la Usajili",
+
+        marketing_mgmt: "Usimamizi wa Uuzaji",
+        product_collection: "Ukusanyaji wa Bidhaa na Ghala",
+        collection_members: "Ukusanyaji wa Bidhaa kutoka kwa Wanachama",
+        warehouse_storage: "Usimamizi wa Uhifadhi wa Ghala",
+        transportation_coord: "Uratibu wa Usafiri",
+        collection_receipts: "Uundaji wa Risiti za Ukusanyaji",
+        sales_mgmt: "Usimamizi wa Mauzo",
+        auction_sales: "Mauzo ya Mnada na Kufuatilia Mipango",
+        direct_sales: "Usimamizi wa Mauzo ya Moja kwa Moja",
+        contract_sales: "Mauzo ya Mikataba na Masharti",
+        pos_integration: "Ujumuishi wa POS",
+
+        loan_management: "Usimamizi wa Mikopo",
+        loan_application: "Maombi ya Mkopo na Mchakato wa Idhini",
+        loan_allocation: "Ugawaji wa Mkopo na Utoaji",
+        repayment_monitoring: "Kufuatilia na Ufuatiliaji wa Malipo",
+        payment_reminders: "Vikumbusho vya Malipo na Kufuatilia Kuchelewa",
+
+        integration_apis: "APIs za Ujumuishi",
+        muvu_integration: "Ujumuishi wa Mfumo wa MUVU (Lazima)",
+        tmx_integration: "Ujumuishi wa TMX (Ubadilishanaji wa Bidhaa wa Tanzania)",
+        wrrb_integration: "Ujumuishi wa WRRB (Bodi ya Risiti za Ghala)",
+        gepg_integration: "Ujumuishi wa GePG (Malipo ya Kielektroniki ya Serikali)",
+        bank_integration: "Ujumuishi wa Mfumo wa Benki",
+
+        mobile_app: "Programu ya Simu",
+        farmer_app: "Programu ya Simu kwa Wakulima na Wafanyakazi wa Shambani",
+        ussd_integration: "Ujumuishi wa Menyu ya USSD",
+        sms_notifications: "Arifa za SMS za Kusukuma",
+
+        // Additional Modules
+        collection_sales: "Ukusanyaji na Mauzo",
+        sales_orders: "Usimamizi wa Maagizo ya Mauzo",
+        crop_collection: "Kufuatilia Ukusanyaji wa Mazao",
+        sales_analytics: "Uchambuzi wa Mauzo na Ripoti",
+        customer_mgmt: "Usimamizi wa Wateja",
+
+        billing: "Ankara",
+        invoice_generation: "Uundaji wa Ankara",
+        document_printing: "Uchapaji wa Hati",
+        billing_templates: "Templeti za Ankara",
+        payment_tracking: "Kufuatilia Malipo",
+
+        loans_investments: "Mikopo na Uwekezaji",
+        advanced_loan_mgmt: "Usimamizi wa Hali ya Juu wa Mikopo",
+        investment_tracking: "Kufuatilia Uwekezaji",
+        portfolio_mgmt: "Usimamizi wa Mkoba",
+        risk_assessment: "Tathmini ya Hatari",
+
+        audit_compliance: "Ukaguzi na Kufuata Sheria",
+        internal_audit: "Uwanja wa Ukaguzi wa Ndani",
+        tra_compliance: "Kufuata Sheria za TRA",
+        regulatory_reporting: "Ripoti za Kudhibiti",
+        compliance_tracking: "Kufuatilia Kufuata Sheria",
+
+        document_mgmt: "Usimamizi wa Hati",
+        digital_processing: "Uchakataji wa Hati za Kidijitali",
+        workflow_mgmt: "Usimamizi wa Mchakato wa Kazi wa Hati",
+        version_control: "Udhibiti wa Toleo",
+        document_approval: "Mchakato wa Idhini ya Hati",
+
+        advanced_reporting: "Ripoti za Hali ya Juu",
+        standard_reports: "Ripoti za Kawaida (25+)",
+        custom_report_builder: "Mjenzi wa Ripoti Maalum",
+        analytics_dashboard: "Dashibodi ya Uchambuzi",
+        kpi_tracking: "Kufuatilia KPI",
+        visual_analytics: "Uchambuzi wa Kuona",
+
+        quality_mgmt: "Usimamizi wa Ubora",
+        quality_control: "Udhibiti wa Ubora na Viwango",
+        quality_assurance: "Mchakato wa Uhakika wa Ubora",
+        quality_testing: "Upimaji wa Ubora na Vyeti",
+        continuous_improvement: "Uboreshaji wa Kuendelea",
+
+        agricultural_ops: "Shughuli za Kilimo",
+        farm_mgmt: "Usimamizi wa Shamba",
+        crop_planning: "Kupanga Mazao",
+        seasonal_planning: "Mpangilio wa Msimu",
+        farm_operations: "Shughuli za Shamba",
+        extension_services: "Huduma za Ugani",
+        crop_monitoring: "Kufuatilia Mazao na Kutabiri Mavuno",
+        harvest_planning: "Mpangilio wa Mavuno",
+        agri_analytics: "Uchambuzi wa Kilimo",
+
+        // System Administration
+        system_administration: "Utawala wa Mfumo",
+        system_monitoring: "Mpangilio na Ufuatiliaji wa Mfumo",
+        user_admin: "Utawala wa Watumiaji",
+        security_settings: "Mipangilio ya Usalama",
+        system_logs: "Kumbukumbu za Mfumo na Ufuatiliaji",
+
+        data_management: "Usimamizi wa Data",
+        backup_recovery: "Hifadhi na Kurejesha",
+        data_maintenance: "Matengenezo ya Data",
+        data_migration: "Uhamishaji wa Data",
+        database_optimization: "Uboreshaji wa Hifadhidata",
+
+        accessibility: "Lugha Nyingi na Upatikanaji",
+        enhanced_ux: "Uzoefu wa Mtumiaji Ulioboreshwa",
+        accessibility_features: "Vipengele vya Upatikanaji",
+        ui_customization: "Ubinafsishaji wa Kiolesura",
+        responsive_design: "Muundo Unaojibu",
+
+        // Reports
+        all_reports: "Ripoti Zote",
+        financial_reports_all: "Ripoti za Kifedha",
+        trial_balance_comparison: "Ulinganishi wa Mizania ya Jaribio",
+        consolidated_reports: "Ripoti za Pamoja za Kifedha",
+        inventory_procurement_reports: "Ripoti za Hisa na Ununuzi",
+        supplier_performance: "Ripoti ya Utendaji wa Wauzaji",
+        reorder_report: "Ripoti ya Kuagiza Tena",
+        stock_taking: "Ripoti ya Kuhesabu Hisa",
+        stock_aging: "Ripoti ya Kuzeeka kwa Hisa",
+        collection_receipts_report: "Ripoti za Risiti za Ukusanyaji",
+        procurement_evaluation: "Tathmini ya Ununuzi na Zabuni",
+        asset_disposal_reports: "Ripoti za Kuuza Mali",
+        assets_investment_reports: "Ripoti za Mali na Uwekezaji",
+        asset_registry: "Ripoti ya Rejista ya Mali",
+        depreciation_reports: "Ripoti za Kupungua kwa Thamani",
+        investment_performance: "Ripoti za Utendaji wa Uwekezaji",
+        agri_input_reports_all: "Ripoti za Pembejeo za Kilimo",
+        allocation_reports: "Ripoti za Ugawaji",
+        verification_logs: "Kumbukumbu za Uthibitishaji wa OTP/Biometric",
+        distribution_reports: "Ripoti za Usambazaji",
+        loan_reports_all: "Ripoti za Mikopo",
+        loan_approval_reports: "Ripoti za Idhini ya Mikopo",
+        disbursement_reports: "Ripoti za Utoaji wa Mikopo",
+        repayment_schedules: "Ratiba za Malipo ya Mikopo",
+        overdue_reports: "Ripoti za Mikopo ya Kuchelewa",
+        hr_admin_reports: "Ripoti za HR na Utawala",
+        employee_records: "Ripoti ya Kumbukumbu za Wafanyakazi",
+        payroll_reports: "Ripoti za Mishahara",
+        contract_expiry: "Ripoti za Kuisha kwa Mikataba",
+        performance_reports: "Ripoti za Utendaji wa Wafanyakazi",
+        compliance_reports_all: "Ripoti za Kufuata Sheria",
+        crop_collection_reports: "Ripoti za Ukusanyaji wa Mazao (WRRB)",
+        sales_catalogue: "Ripoti za Katalogi ya Mauzo (TMX)",
+        income_expenditure: "Ripoti za Mapato na Matumizi (MUVU)",
+        payment_reports: "Ripoti za Malipo (GePG)"
+      }
+    };
+
+    function logout() {
+    window.location.href = "index.html"; // Redirect to index.html
+    }
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-key]').forEach(element => {
+        const key = element.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          element.textContent = translations[lang][key];
+        }
+      });
+    }
+
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+            datasets: [{
+                label: 'Sales (TSH)',
+                data: [12000, 15000, 14000, 17000, 21000],
+                borderColor: '#4facfe',
+                backgroundColor: 'rgba(79, 172, 254, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // Set default language to English
+    setLanguage('en');
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
